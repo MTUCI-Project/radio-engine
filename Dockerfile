@@ -1,10 +1,14 @@
 FROM golang:1.25-alpine AS build
 
+RUN apk add --no-cache ffmpeg
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
+#чтение кэша
 COPY cmd ./cmd
 COPY internal ./internal
+
+RUN go test ./... && go vet ./...
 RUN go build -trimpath -ldflags="-s -w" -o /out/radio ./cmd/radio
 
 FROM alpine:3.22
